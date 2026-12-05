@@ -6,6 +6,7 @@ import com.example.levelup.progression.ProgressionManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -74,7 +75,7 @@ public class LevelUpMod {
             for (Milestones.Milestone m : Milestones.at(stack, lvl)) {
                 if (Milestones.apply(player, stack, m)) {
                     gotEnchant = true;
-                    enchantText = m.enchantment().location().getPath() + " " + m.enchantLevel();
+                    enchantText = m.enchantment().identifier().getPath() + " " + m.enchantLevel();
                 }
             }
         }
@@ -89,7 +90,10 @@ public class LevelUpMod {
                         .withStyle(ChatFormatting.LIGHT_PURPLE)
                 : Component.literal(name + " subió al nivel " + newLevel)
                         .withStyle(ChatFormatting.GOLD);
-        player.displayClientMessage(msg, true);
+        // 26.x: displayClientMessage ya no existe; el mensaje de barra de acción va por ServerPlayer
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendSystemMessage(msg, true);
+        }
     }
 
     // ---------- Mejoras que crecen con cada nivel ----------
